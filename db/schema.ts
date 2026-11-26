@@ -23,3 +23,10 @@ export const projectsTable = pgTable('projects', {
   title: text().notNull(),
   description: text().notNull(),
 })
+
+export const cvEntriesTable = pgTable('cv_entries', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  employer: text('employer').notNull(),
+  description: text('description').notNull(),
+})
