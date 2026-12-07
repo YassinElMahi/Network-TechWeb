@@ -3,6 +3,7 @@ import {db} from  '@/db'
 import { cvEntriesTable } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
+import { Suspense } from 'react'
 
 
 async function updateCVEntry(id: number, formData: FormData) {
@@ -22,7 +23,15 @@ async function updateCVEntry(id: number, formData: FormData) {
   revalidatePath('/cv')
 }
 
-export default async function CVPage() {
+export default function CVPage() {
+  return (
+    <Suspense fallback={<p>Chargement du CV…</p>}>
+      <CVContent />
+    </Suspense>
+  )
+}
+
+async function CVContent() {
   const entries = await db
     .select()
     .from(cvEntriesTable)
@@ -36,27 +45,49 @@ export default async function CVPage() {
      {entries.map((entry) => (
         <CVEntry key={entry.id} title={entry.title} employer={entry.employer}>
           <p>{entry.description}</p>
-          <details>
-           <summary>Modifier</summary>
+          <details className="mt-3 max-w-xl">
+          <summary className="cursor-pointer font-medium text-blue-700 dark:text-blue-300">
+            Modifier
+          </summary>
 
-          <form action={updateCVEntry.bind(null, entry.id)}>
-          
-          <label>
+          <form
+          action={updateCVEntry.bind(null, entry.id)}
+          className="mt-3 grid gap-4 rounded-lg border border-slate-300 p-4 dark:border-slate-700"
+          >
+          <label className="grid gap-1">
             Titre
-            <input name="title" defaultValue={entry.title} />
+          <input
+          name="title"
+          defaultValue={entry.title}
+          className="w-full rounded-md border border-slate-400 px-3 py-2"
+          />
           </label>
 
-          <label>
+          <label className="grid gap-1">
             Établissement ou employeur
-            <input name="employer" defaultValue={entry.employer} />
+          <input
+          name="employer"
+          defaultValue={entry.employer}
+          className="w-full rounded-md border border-slate-400 px-3 py-2"
+          />
           </label>
 
-          <label>
+          <label className="grid gap-1">
             Description
-            <textarea name="description" defaultValue={entry.description} />
+          <textarea
+          name="description"
+          defaultValue={entry.description}
+          rows={4}
+          className="w-full resize-y rounded-md border border-slate-400 px-3 py-2"
+          />
           </label>
-          
-          <button type="submit">Enregistrer</button>
+
+          <button
+          type="submit"
+          className="justify-self-start rounded-md bg-blue-900 px-4 py-2 text-white hover:bg-blue-800"
+          >
+            Enregistrer
+          </button>
           </form>
           </details>
         </CVEntry>
